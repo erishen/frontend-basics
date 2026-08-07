@@ -1,0 +1,16 @@
+// Promise Pool
+
+async function promisePool(tasks, limit) {
+	let index = 0
+
+	async function worker() {
+		while(index < tasks.length) {
+			const current = index++
+			await tasks[current]()
+		}
+	}
+
+	await Promise.all(
+		Array.from({ length: limit }, worker)
+	)
+}

@@ -1,0 +1,42 @@
+你负责开发一个用户后台 Dashboard 页面。
+
+页面打开时，需要同时加载以下数据：
+
+用户信息 API        /api/user
+订单列表 API        /api/orders
+消息通知 API        /api/messages
+推荐信息 API        /api/recommend
+
+接口耗时如下：
+
+用户信息       200ms
+订单列表       500ms
+消息通知       300ms
+推荐信息       5000ms（慢服务）
+
+async function loadDashboard() {
+    const [
+        user,
+        orders,
+        messages,
+        recommend
+    ] = await Promise.all ([
+        getUser(),
+        getOrders(),
+        getMessages(),
+        getRecommend()
+    ])
+
+    renderDashboard({
+        user,
+        orders,
+        messages,
+        recommend
+    })
+}
+
+1. 分析这段代码有什么问题？ 为什么页面需要等待 5 秒 才能展示？
+
+Promise.all 是等所有服务都返回才能处理结果，最慢的推荐信息服务需要5秒，所以页面也需要等待5秒才展示
+
+2. 把 getRecommend 方法调用独立出来处理，不放在 Promise.all 一起

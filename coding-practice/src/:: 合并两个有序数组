@@ -1,0 +1,35 @@
+// 合并两个有序数组
+const arr1 = [1,2,4,7,9]
+const arr2 = [3,5,8]
+
+const mergeArr = (a, b) => {
+	const result = []
+	
+	let i = 0
+	let j = 0
+
+	while(i < a.length && j < b.length){
+		if(a[i] <= b[j]){
+			result.push(a[i])
+			i++
+		} else {
+			result.push(b[j])
+			j++
+		}
+	}
+
+	while(i < a.length){
+		result.push(a[i])
+		i++
+	}
+
+	while(j < b.length){
+		result.push(b[j])
+		j++
+	}
+
+	
+	return result
+}
+
+mergeArr(arr1, arr2)

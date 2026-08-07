@@ -1,0 +1,40 @@
+// 单链表反转
+
+class ListNode {
+	constructor(val, next = null){
+		this.val = val
+		this.next = next
+	}
+}
+
+const createList = (arr)=>{
+	let node = null
+	if(arr && arr.length > 0){
+		let index = arr.length - 1
+		node = new ListNode(arr[index], null)
+
+		while(index > 0){
+			index--
+			node = new ListNode(arr[index], node)
+		}
+	}
+
+	return node
+}
+
+const headTest = createList([1,2,3,4,5])
+
+const reverseList = (head) => {
+	let prev = null
+	let curr = head
+
+	while(curr){
+		const next = curr.next
+		curr.next = prev
+		prev = curr
+		curr = next
+	}
+	return prev
+}
+
+reverseList(headTest)
