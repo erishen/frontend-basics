@@ -1,0 +1,11 @@
+const map = {}
+
+const set = (key, val)=>{
+	map[key] = val		
+}
+
+const get = (key)=>{
+	return map[key]
+}
+
+
