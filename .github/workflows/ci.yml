@@ -1,0 +1,159 @@
+# This repo is a multi-language practice collection: seven independent
+# sub-projects, five toolchains, no single build entry point.
+#
+# Two kinds of checks, deliberately separated:
+#   * blocking  - things that must never break: the one real app build
+#                 (ai-chat-practice), Go vet/build, Java compile + its 26
+#                 green tests, and Python syntax.
+#   * informational - the exercise test suites. They are red by design:
+#                 unresolved exercises are the point of the repo
+#                 (python-practice 94/124, leetcode 6/16, coding-practice
+#                 67/68, fastapi-practice 17/18). They run on every push so
+#                 the pass counts show up in the log, but never fail the run.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  app:
+    name: ai-chat-practice (lint + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ai-chat-practice/pnpm-lock.yaml
+
+      - name: Install
+        working-directory: ai-chat-practice
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: ai-chat-practice
+        run: pnpm lint
+
+      - name: Build
+        working-directory: ai-chat-practice
+        run: pnpm build
+
+  go:
+    name: go-practice (vet + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go-practice/go.mod
+
+      - name: Vet
+        working-directory: go-practice
+        run: go vet ./...
+
+      - name: Build
+        working-directory: go-practice
+        run: go build ./...
+
+  java:
+    name: java-practice (compile + test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Compile
+        working-directory: java-practice
+        run: mvn -B -q -DskipTests compile
+
+      - name: Test
+        working-directory: java-practice
+        run: mvn -B test
+
+  python-syntax:
+    name: python practice (syntax)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Compile all
+        run: |
+          python -m compileall -q python-practice
+          python -m compileall -q fastapi-practice
+
+  progress-js:
+    name: exercise progress (js, informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: coding-practice
+        working-directory: coding-practice
+        continue-on-error: true
+        run: node --test tests/*.test.js
+
+      - name: leetcode-practice
+        working-directory: leetcode-practice
+        continue-on-error: true
+        run: node --test tests/*.test.js
+
+  progress-py:
+    name: exercise progress (python, informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: python-practice
+        working-directory: python-practice
+        continue-on-error: true
+        run: |
+          pip install pytest
+          python -m pytest -q
+
+      - name: fastapi-practice
+        working-directory: fastapi-practice
+        continue-on-error: true
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -q
